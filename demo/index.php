@@ -21,8 +21,8 @@ use Janfish\UnderwriteAgent\Exception\RuntimeException;
 
 // API配置
 // 请替换为实际的Dify服务地址和API密钥
-$baseUrl = 'http://ai.freeradio.cn';
-$apiKey = 'app-7IebnzyElza7LaNTbKLQHraE';
+$baseUrl = 'http://your_dify_domain';
+$apiKey = 'your_dify_app_key';
 // 创建带超时配置的实例（默认120秒超时，因为Dify请求往往耗时很久）
 try {
     $agent = new UnderwriteAgent($baseUrl, $apiKey, ['timeout' => 120]);
