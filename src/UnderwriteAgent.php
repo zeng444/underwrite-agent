@@ -35,7 +35,6 @@ class UnderwriteAgent
      * @param string $user 用户标识
      * @return array
      * @throws Exception\RuntimeException
-     * @throws Exception\Exception
      */
     public function analyze(array $params, string $user = 'default'): array
     {
@@ -52,5 +51,16 @@ class UnderwriteAgent
     public function batchAnalyze(array $requests): array
     {
         return $this->service->batchAnalyze($requests);
+    }
+
+    /**
+     * 按组分析承保条件分析（只请求一次接口）
+     * @param array $requests
+     * @return array
+     * @throws Exception\RuntimeException
+     */
+    public function compositeAnalyze(array $requests): array
+    {
+        return $this->service->compositeAnalyze($requests);
     }
 }

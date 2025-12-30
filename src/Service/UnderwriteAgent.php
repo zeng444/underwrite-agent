@@ -3,7 +3,6 @@
 namespace Janfish\UnderwriteAgent\Service;
 
 use Janfish\UnderwriteAgent\Core\ApiClient;
-use Janfish\UnderwriteAgent\Exception\Exception;
 use Janfish\UnderwriteAgent\Exception\RuntimeException;
 
 /**
@@ -36,13 +35,73 @@ class UnderwriteAgent
      * @param string $user 用户标识
      * @return array
      * @throws RuntimeException
-     * @throws Exception
      */
     public function analyze(array $params, string $user = 'default'): array
     {
         $inputs = $this->formatInputs($params);
         return $this->apiClient->analyzeUnderwriteCondition($inputs, $user);
     }
+
+    /**
+     * 复合分析，区别于batchAnalyze只请求一次接口完成
+     * @param array $requests
+     * @param string $user
+     * @return array
+     * @throws RuntimeException
+     */
+    public function compositeAnalyze(array $requests, string $user = 'default'): array
+    {
+        $composite = [];
+        foreach ($requests as $index => $request) {
+            if (!isset($request['params'])) {
+                throw new RuntimeException("请求参数[$index]缺少params字段");
+            }
+            $item = [];
+            if (isset($request['params']['company'])) {
+                $item[] = "承保保险公司:" . $request['params']['company'];
+            }
+            if (isset($request['params']['type'])) {
+                $item[] = "投保信息:" . $request['params']['type'];
+            }
+            if (isset($request['params']['car'])) {
+                $item[] = "车况信息:" . $request['params']['car'];
+            }
+            if (isset($request['params']['region'])) {
+                $item[] = "承保区域:" . $request['params']['region'];
+            }
+            if (isset($request['params']['TCIAgentRate'])) {
+                $item[] = "代理人交强险佣金比:" . $request['params']['TCIAgentRate'];
+            }
+            if (isset($request['params']['VCIAgentRate'])) {
+                $item[] = "代理人商业险佣金比:" . $request['params']['VCIAgentRate'];
+            }
+            if (isset($request['params']['NCAgentRate'])) {
+                $item[] = "代理人非车险佣金比:" . $request['params']['NCAgentRate'];
+            }
+            if (isset($request['params']['TCIRate'])) {
+                $item[] = "非代理交强险佣金比:" . $request['params']['TCIRate'];
+            }
+            if (isset($request['params']['VCIRate'])) {
+                $item[] = "非代理商业险佣金比:" . $request['params']['VCIRate'];
+            }
+            if (isset($request['params']['NCRate'])) {
+                $item[] = "非代理人非车险佣金比:" . $request['params']['NCRate'];
+            }
+            if (isset($request['params']['policy'])) {
+                $item[] = "非代理人承保条件:" . $request['params']['policy'];
+            }
+            if (isset($request['params']['agentPolicy'])) {
+                $item[] = "代理承保条件:" . $request['params']['agentPolicy'];
+            }
+            $composite[] = implode("\n", $item) . "\n\n";
+        }
+        $inputs = $this->formatInputs([
+            "composite" => implode("\n", $composite)
+        ]);
+        return $this->apiClient->analyzeUnderwriteCondition($inputs, $user);
+
+    }
+
 
     /**
      * 批量承保条件分析
@@ -87,8 +146,9 @@ class UnderwriteAgent
             'TCIAgentRate' => '0',
             'NCAgentRate' => '0',
             'TCIRate' => '0',
-            'VCTRate' => '0',
+            'VCIRate' => '0',
             'NCRate' => '0',
+            'composite' => '',
         ];
         return array_merge($defaults, $params);
     }

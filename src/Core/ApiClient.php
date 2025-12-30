@@ -54,6 +54,7 @@ class ApiClient
         ], $config));
     }
 
+
     /**
      * 单次承保条件分析请求
      *
@@ -61,7 +62,6 @@ class ApiClient
      * @param string $user 用户标识
      * @return array
      * @throws RuntimeException
-     * @throws Exception
      */
     public function analyzeUnderwriteCondition(array $inputs, string $user = 'default'): array
     {
@@ -70,27 +70,25 @@ class ApiClient
             'response_mode' => 'blocking',
             'user' => $user,
         ];
-
         try {
             $response = $this->httpClient->post('/v1/workflows/run', [
                 'json' => $data,
             ]);
-
             $result = json_decode($response->getBody()->getContents(), true);
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 throw new RuntimeException('响应数据JSON解析失败: ' . json_last_error_msg());
             }
 
-            if (!isset($result['data']['outputs']['text'])) {
+            if (!isset($result['data']['outputs']['output'])) {
                 if (isset($result['data']['error']) && !empty($result['data']['error'])) {
                     throw new Exception('API返回错误: ' . json_encode($result['data']['error']));
                 }
-                throw new RuntimeException('API响应格式异常，缺少outputs.text字段');
+                throw new RuntimeException('API响应格式异常，缺少outputs.output字段');
             }
 
             // 解析业务数据
-            $businessData = json_decode($result['data']['outputs']['text'], true);
+            $businessData = json_decode($result['data']['outputs']['output'], true);
             if (json_last_error() !== JSON_ERROR_NONE) {
                 throw new RuntimeException('业务数据JSON解析失败: ' . json_last_error_msg());
             }

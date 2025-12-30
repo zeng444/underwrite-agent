@@ -64,7 +64,7 @@ try {
         'TCIAgentRate' => '0.25',
         'NCAgentRate' => '0',
         'TCIRate' => '0.23',
-        'VCTRate' => '0.23',
+        'VCIRate' => '0.23',
         'NCRate' => '0'
     ];
 
@@ -113,7 +113,7 @@ try {
                 'TCIAgentRate' => '0.25',
                 'NCAgentRate' => '0',
                 'TCIRate' => '0.23',
-                'VCTRate' => '0.23',
+                'VCIRate' => '0.23',
                 'NCRate' => '0'
             ],
             'user' => 'batch-user-1'
@@ -130,7 +130,7 @@ try {
                 'TCIAgentRate' => '0.25',
                 'NCAgentRate' => '0.05',
                 'TCIRate' => '0.23',
-                'VCTRate' => '0.23',
+                'VCIRate' => '0.23',
                 'NCRate' => '0.05'
             ],
             'user' => 'batch-user-2'
@@ -158,6 +158,75 @@ try {
 }
 ```
 
+### 综合分析
+
+```php
+<?php
+
+require_once 'vendor/autoload.php';
+
+use Janfish\UnderwriteAgent\UnderwriteAgent;
+use Janfish\UnderwriteAgent\Exception\Exception;
+use Janfish\UnderwriteAgent\Exception\RuntimeException;
+
+// 初始化SDK
+$baseUrl = 'https://your-dify-instance.com';
+$apiKey = 'your-api-key';
+
+try {
+    $agent = new UnderwriteAgent($baseUrl, $apiKey, ['timeout' => 120]);
+
+    // 准备批量请求
+    $requests = [
+        [
+            'params' => [
+                'company' => '中意',
+                'type' => '套单',
+                'car' => '燃油 旧车',
+                'region' => '只保:川C,E,F,B,H,J,L,Z,X,S,Y,A,G',
+                'policy' => '续保，家自车，套单，非过户，含车损车龄10年以内；无车损车龄15年以内； 川F费用20%，交强3%',
+                'agentPolicy' => '续保，家自车，套单，非过户，含车损车龄10年以内；无车损车龄15年以内； 川F费用20%，交强3%',
+                'VCIAgentRate' => '0.25',
+                'TCIAgentRate' => '0.25',
+                'NCAgentRate' => '0',
+                'TCIRate' => '0.23',
+                'VCIRate' => '0.23',
+                'NCRate' => '0'
+            ],
+            'user' => 'batch-user-1'
+        ],
+        [
+            'params' => [
+                'company' => '平安',
+                'type' => '新车',
+                'car' => '新能源 新车',
+                'region' => '全国',
+                'policy' => '新车，家自车，首保',
+                'agentPolicy' => '新车，家自车，首保',
+                'VCIAgentRate' => '0.3',
+                'TCIAgentRate' => '0.25',
+                'NCAgentRate' => '0.05',
+                'TCIRate' => '0.23',
+                'VCIRate' => '0.23',
+                'NCRate' => '0.05'
+            ],
+            'user' => 'batch-user-2'
+        ]
+    ];
+
+    // 执行综合分析
+    $compositeResult = $agent->compositeAnalyze($requests);
+    print_r($compositeResult);
+
+} catch (Exception $e) {
+    echo "业务异常: " . $e->getMessage() . "\n";
+} catch (RuntimeException $e) {
+    echo "系统异常: " . $e->getMessage() . "\n";
+} catch (\Exception $e) {
+    echo "未知异常: " . $e->getMessage() . "\n";
+}
+```
+
 ## API 方法
 
 ### analyze(array $params, string $user = 'default'): array
@@ -165,18 +234,18 @@ try {
 执行单次承保条件分析
 
 - `$params`: 分析参数数组，包含以下字段：
-  - `company`: 保险公司名称
-  - `type`: 保单类型
-  - `car`: 车辆类型
-  - `region`: 承保区域
-  - `policy`: 保单政策
-  - `agentPolicy`: 代理人政策
-  - `VCIAgentRate`: 车损险代理费率
-  - `TCIAgentRate`: 三者险代理费率
-  - `NCAgentRate`: 无法找到代理费率
-  - `TCIRate`: 三者险费率
-  - `VCTRate`: 车损险费率
-  - `NCRate`: 无法找到费率
+    - `company`: 保险公司名称
+    - `type`: 保单类型
+    - `car`: 车辆类型
+    - `region`: 承保区域
+    - `policy`: 保单政策
+    - `agentPolicy`: 代理人政策
+    - `VCIAgentRate`: 车损险代理费率
+    - `TCIAgentRate`: 三者险代理费率
+    - `NCAgentRate`: 无法找到代理费率
+    - `TCIRate`: 三者险费率
+    - `VCIRate`: 车损险费率
+    - `NCRate`: 无法找到费率
 - `$user`: 用户标识（可选，默认为'default'）
 
 返回值：解析后的业务数据（JSON 格式化后的内容）
@@ -194,6 +263,16 @@ try {
 - `error`: 错误信息（失败时）
 - `data`: 解析后的业务数据（成功时）
 
+### compositeAnalyze(array $requests): array
+
+执行综合承保条件分析
+
+> 区别于batchAnalyze，综合承保条件分析是将多组承保条件交给大模型一次分析完成，前者则是多次请求大模型实现，综合承保条件分析执行速度更快
+
+- `$requests`: 请求数组，每个元素包含`params`和`user`字段
+
+返回值：解析后的业务数据（JSON 格式化后的内容）
+
 ## 配置选项
 
 SDK 支持以下配置选项：
@@ -208,7 +287,7 @@ $agent = new UnderwriteAgent($baseUrl, $apiKey, [
 
 ## 返回值格式
 
-SDK 方法返回 API 响应中`outputs.text`字段 JSON 格式化后的数据。具体格式取决于您的 Dify 工作流配置。
+SDK 方法返回 API 响应中`outputs.output`字段 JSON 格式化后的数据。具体格式取决于您的 Dify 工作流配置。
 
 ## 错误处理
 

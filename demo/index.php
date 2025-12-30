@@ -2,12 +2,12 @@
 
 /**
  * 承保条件分析SDK演示脚本
- * 
+ *
  * 使用说明：
  * 1. 请将 $baseUrl 替换为您的Dify实例地址
  * 2. 请将 $apiKey 替换为您的实际API密钥
  * 3. Dify API端点通常格式为: https://your-dify-instance.com/v1/workflows/run
- * 
+ *
  * 例如：
  * - 如果使用Dify Cloud: https://udify.app
  * - 如果本地部署: http://localhost:3000
@@ -26,10 +26,9 @@ $apiKey = 'your_dify_app_key';
 // 创建带超时配置的实例（默认120秒超时，因为Dify请求往往耗时很久）
 try {
     $agent = new UnderwriteAgent($baseUrl, $apiKey, ['timeout' => 120]);
-
     // 单次分析测试
     echo "=== 单次承保条件分析测试 ===\n";
-    
+
     $params = [
         'company' => '中意',
         'type' => '套单',
@@ -41,17 +40,16 @@ try {
         'TCIAgentRate' => '0.25',
         'NCAgentRate' => '0',
         'TCIRate' => '0.23',
-        'VCTRate' => '0.23',
+        'VCIRate' => '0.23',
         'NCRate' => '0'
     ];
-
     $result = $agent->analyze($params, 'test-user');
     echo "单次分析结果:\n";
     echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n\n";
 
     // 批量分析测试
     echo "=== 批量承保条件分析测试 ===\n";
-    
+
     $requests = [
         [
             'params' => [
@@ -65,7 +63,7 @@ try {
                 'TCIAgentRate' => '0.25',
                 'NCAgentRate' => '0',
                 'TCIRate' => '0.23',
-                'VCTRate' => '0.23',
+                'VCIRate' => '0.23',
                 'NCRate' => '0'
             ],
             'user' => 'batch-user-1'
@@ -82,7 +80,7 @@ try {
                 'TCIAgentRate' => '0.25',
                 'NCAgentRate' => '0.05',
                 'TCIRate' => '0.23',
-                'VCTRate' => '0.23',
+                'VCIRate' => '0.23',
                 'NCRate' => '0.05'
             ],
             'user' => 'batch-user-2'
@@ -92,6 +90,12 @@ try {
     $batchResult = $agent->batchAnalyze($requests);
     echo "批量分析结果:\n";
     echo json_encode($batchResult, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
+
+    // 综和分析测试
+    echo "=== 综和承保条件分析测试 ===\n";
+    $compositeResult = $agent->compositeAnalyze($requests);
+    echo "综和分析结果:\n";
+    echo json_encode($compositeResult, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
 
 } catch (Exception $e) {
     echo "业务异常: " . $e->getMessage() . "\n";
