@@ -87,9 +87,16 @@ try {
         ]
     ];
 
+    // 批量分析测试（使用默认并发数）
     $batchResult = $agent->batchAnalyze($requests);
-    echo "批量分析结果:\n";
-    echo json_encode($batchResult, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
+    echo "批量分析结果 (默认并发数5):\n";
+    echo json_encode($batchResult, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n\n";
+
+    // 批量分析测试（自定义并发数）
+    echo "=== 批量承保条件分析测试 (并发数限制为3) ===\n";
+    $batchResultLimited = $agent->batchAnalyze($requests, 3);  // 限制并发数为3
+    echo "批量分析结果 (并发数限制为3):\n";
+    echo json_encode($batchResultLimited, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
 
     // 综和分析测试
     echo "=== 综和承保条件分析测试 ===\n";

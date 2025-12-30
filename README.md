@@ -250,11 +250,14 @@ try {
 
 返回值：解析后的业务数据（JSON 格式化后的内容）
 
-### batchAnalyze(array $requests): array
+### batchAnalyze(array $requests, int $concurrency = 5): array
 
-执行批量承保条件分析
+执行批量承保条件分析clear
 
+> 并发请求分析多个承保信息
+ 
 - `$requests`: 请求数组，每个元素包含`params`和`user`字段
+- `$concurrency`: 并发数限制，默认为5
 
 返回值：包含每个请求结果的数组，每个元素包含：
 
