@@ -1,0 +1,19 @@
+services:
+  underwrite-agent-test:
+    container_name: underwrite-agent-test
+    image: crpi-u2igcfte565pq12p.cn-chengdu.personal.cr.aliyuncs.com/janfish8881/hyperf:8.1-alpine-v3.18-swoole
+    working_dir: /data
+    restart: always
+    environment:
+      - APP_ENV=dev
+      - SCAN_CACHEABLE=false #开启此配置后，首次扫描时会生成代理类和注解缓存，再次启动时，则可以直接使用缓存，极大优化内存使用率和启动速度
+    volumes:
+      - ./:/data
+    entrypoint: ""
+    command: ["php", "-a"]
+    tty: true
+
+networks:
+  default:
+    external:
+      name: janfish

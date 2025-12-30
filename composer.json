@@ -1,0 +1,35 @@
+{
+  "name": "janfish/underwrite-agent",
+  "description": "承保条件分析SDK",
+  "type": "library",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Janfish",
+      "email": "dev@janfish.com"
+    }
+  ],
+  "require": {
+    "ext-json": "*",
+    "php": ">=7.1",
+    "guzzlehttp/guzzle": "^7.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^7.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Janfish\\UnderwriteAgent\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Janfish\\UnderwriteAgent\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "sort-packages": true
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}

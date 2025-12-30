@@ -1,0 +1,56 @@
+<?php
+
+namespace Janfish\UnderwriteAgent;
+
+use Janfish\UnderwriteAgent\Service\UnderwriteAgent as UnderwriteAgentService;
+
+/**
+ * Class UnderwriteAgent
+ * 承保条件分析SDK主类
+ */
+class UnderwriteAgent
+{
+
+    /**
+     * @var UnderwriteAgentService 服务实例
+     */
+    protected $service;
+
+    /**
+     * 构造函数
+     *
+     * @param string $baseUrl API基础URL
+     * @param string $apiKey API密钥
+     * @param array $config 额外配置
+     */
+    public function __construct(string $baseUrl, string $apiKey, array $config = [])
+    {
+        $this->service = new UnderwriteAgentService($baseUrl, $apiKey, $config);
+    }
+
+    /**
+     * 承保条件分析
+     *
+     * @param array $params 分析参数
+     * @param string $user 用户标识
+     * @return array
+     * @throws Exception\RuntimeException
+     * @throws Exception\Exception
+     */
+    public function analyze(array $params, string $user = 'default'): array
+    {
+        return $this->service->analyze($params, $user);
+    }
+
+    /**
+     * 批量承保条件分析
+     *
+     * @param array $requests 请求参数数组
+     * @return array
+     * @throws Exception\RuntimeException
+     */
+    public function batchAnalyze(array $requests): array
+    {
+        return $this->service->batchAnalyze($requests);
+    }
+}
